@@ -1,0 +1,37 @@
+# 🐍 WhiteSnake 급식 시스템
+# 위치: WhiteSnake-MrBBoo/WhiteSnake-MrBBoo 저장소의 .github/workflows/snake.yml
+# 하는 일: 잔디(기여 그래프)를 먹는 흰 뱀 SVG를 만들어 output 브랜치에 올립니다.
+
+name: 🐍 WhiteSnake eats contributions
+
+on:
+  schedule:
+    - cron: "0 15 * * *"   # 매일 00:00 KST (UTC 15:00) = 뱀 식사 시간
+  workflow_dispatch:        # 배고파 보이면 Actions 탭에서 수동으로도 먹일 수 있음
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+
+    steps:
+      - name: 🐍 잔디 먹는 흰 뱀 생성
+        uses: Platane/snk/svg-only@v3
+        with:
+          github_user_name: ${{ github.repository_owner }}
+          outputs: |
+            dist/whitesnake.svg?palette=github-light&color_snake=slategray
+            dist/whitesnake-dark.svg?palette=github-dark&color_snake=white
+
+      - name: 🚚 output 브랜치로 배달
+        uses: crazy-max/ghaction-github-pages@v4
+        with:
+          target_branch: output
+          build_dir: dist
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
